@@ -1,8 +1,12 @@
 import axios from 'axios';
 
+// 1. Define the Base URL dynamically
+// If we are on Vercel, use the Env Variable. If on Laptop, use Localhost.
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
 // Create an Axios instance
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api', // Your Backend URL
+  baseURL: BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -24,12 +28,12 @@ api.interceptors.request.use(
 
 // Helper for multipart/form-data requests (Image Uploads)
 export const uploadImage = async (formData) => {
-  const token = localStorage.getItem('zenkai_token');
-  // We use a direct axios call here to ensure headers are set correctly for files
-  return axios.post('http://localhost:5000/api/products', formData, {
+  // We use the 'api' instance here so it AUTOMATICALLY uses the correct BASE_URL
+  // No need to type the full URL again.
+  return api.post('/products', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
-      Authorization: `Bearer ${token}`,
+      // Authorization token is already handled by the interceptor above!
     },
   });
 };
